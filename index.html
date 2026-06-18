@@ -1,0 +1,1075 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Unity</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Noto+Sans+JP:wght@300;400;500;700&family=Noto+Serif+JP:wght@400;700&display=swap" rel="stylesheet">
+<style>
+  *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+
+  :root {
+    --navy: #0ABAB5;
+    --navy-light: #089E99;
+    --gold: #007A76;
+    --gold-light: #00908B;
+    --gray-bg: #F0FAFA;
+    --gray-mid: #9E9E9E;
+    --text: #2C2C2C;
+    --white: #FFFFFF;
+  }
+
+  html { scroll-behavior: smooth; }
+
+  body {
+    font-family: 'Noto Sans JP', sans-serif;
+    color: var(--text);
+    background: var(--white);
+    line-height: 1.8;
+  }
+
+  /* ─── NAV ─── */
+  nav {
+    position: fixed;
+    top: 0; left: 0; right: 0;
+    z-index: 100;
+    background: var(--navy);
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    padding: 0 40px;
+    height: 64px;
+    box-shadow: 0 2px 16px rgba(10,186,181,0.3);
+  }
+
+  .nav-logo {
+    font-family: 'Noto Serif JP', serif;
+    font-size: 22px;
+    font-weight: 700;
+    color: var(--gold);
+    letter-spacing: 0.15em;
+    cursor: pointer;
+  }
+
+  .nav-links {
+    display: flex;
+    gap: 8px;
+    list-style: none;
+    align-items: center;
+  }
+
+  .nav-links li a, .nav-links li span {
+    color: var(--white);
+    text-decoration: none;
+    font-size: 13px;
+    font-weight: 500;
+    letter-spacing: 0.05em;
+    padding: 6px 14px;
+    border-radius: 4px;
+    cursor: pointer;
+    transition: background 0.2s, color 0.2s;
+    display: block;
+  }
+
+  .nav-links li a:hover, .nav-links li span:hover {
+    background: rgba(10,186,181,0.15);
+    color: var(--gold);
+  }
+
+  /* Dropdown */
+  .nav-dropdown { position: relative; }
+  .nav-dropdown-menu {
+    display: none;
+    position: absolute;
+    top: 100%;
+    left: 0;
+    background: var(--navy-light);
+    border-top: 2px solid var(--gold);
+    min-width: 200px;
+    border-radius: 0 0 8px 8px;
+    overflow: hidden;
+    box-shadow: 0 8px 24px rgba(0,0,0,0.3);
+  }
+  .nav-dropdown:hover .nav-dropdown-menu { display: block; }
+  .nav-dropdown-menu a, .nav-dropdown-menu span {
+    padding: 10px 18px !important;
+    font-size: 12px !important;
+    border-bottom: 1px solid rgba(255,255,255,0.08);
+  }
+
+  /* Hamburger */
+  .hamburger {
+    display: none;
+    flex-direction: column;
+    gap: 5px;
+    cursor: pointer;
+    padding: 8px;
+  }
+  .hamburger span {
+    display: block;
+    width: 24px;
+    height: 2px;
+    background: var(--white);
+    transition: 0.3s;
+  }
+
+  /* Mobile menu */
+  .mobile-menu {
+    display: none;
+    position: fixed;
+    top: 64px; left: 0; right: 0;
+    background: var(--navy);
+    z-index: 99;
+    padding: 20px;
+    flex-direction: column;
+    gap: 4px;
+  }
+  .mobile-menu.open { display: flex; }
+  .mobile-menu a, .mobile-menu span {
+    color: var(--white);
+    text-decoration: none;
+    padding: 12px 16px;
+    font-size: 14px;
+    border-bottom: 1px solid rgba(255,255,255,0.1);
+    cursor: pointer;
+  }
+  .mobile-menu a:hover, .mobile-menu span:hover { color: var(--gold); }
+  .mobile-sub { padding-left: 32px !important; font-size: 13px !important; opacity: 0.85; }
+
+  /* ─── PAGES ─── */
+  .page { display: none; padding-top: 64px; }
+  .page.active { display: block; }
+
+  /* ─── HOME PAGE ─── */
+  .hero {
+    background: linear-gradient(135deg, var(--navy) 0%, var(--navy-light) 60%, #07968F 100%);
+    min-height: 90vh;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    text-align: center;
+    position: relative;
+    overflow: hidden;
+    padding: 60px 24px;
+  }
+
+  .hero::before {
+    content: '';
+    position: absolute;
+    inset: 0;
+    background: radial-gradient(ellipse at 70% 30%, rgba(10,186,181,0.12) 0%, transparent 60%);
+  }
+
+  .hero-inner { position: relative; z-index: 1; max-width: 700px; }
+
+  .hero-eyebrow {
+    font-size: 11px;
+    font-weight: 700;
+    letter-spacing: 0.35em;
+    color: var(--gold);
+    text-transform: uppercase;
+    margin-bottom: 24px;
+  }
+
+  .hero-title {
+    font-family: 'Noto Serif JP', serif;
+    font-size: clamp(36px, 7vw, 72px);
+    font-weight: 700;
+    color: var(--white);
+    line-height: 1.2;
+    margin-bottom: 8px;
+  }
+
+  .hero-title-underline {
+    display: inline-block;
+    position: relative;
+  }
+  .hero-title-underline::after {
+    content: '';
+    position: absolute;
+    bottom: -4px; left: 0; right: 0;
+    height: 3px;
+    background: var(--gold);
+    transform: scaleX(0);
+    transform-origin: left;
+    animation: lineIn 1s 0.6s forwards;
+  }
+  @keyframes lineIn { to { transform: scaleX(1); } }
+
+  .hero-sub {
+    font-size: 16px;
+    color: rgba(255,255,255,0.75);
+    margin: 28px 0 40px;
+    line-height: 2;
+  }
+
+  .btn {
+    display: inline-block;
+    padding: 14px 40px;
+    background: var(--gold);
+    color: var(--white);
+    font-weight: 700;
+    font-size: 14px;
+    letter-spacing: 0.1em;
+    text-decoration: none;
+    border-radius: 4px;
+    cursor: pointer;
+    border: none;
+    transition: background 0.2s, transform 0.15s, box-shadow 0.2s;
+    box-shadow: 0 4px 16px rgba(10,186,181,0.35);
+  }
+  .btn:hover { background: var(--gold-light); transform: translateY(-2px); box-shadow: 0 8px 24px rgba(10,186,181,0.4); }
+
+  .btn-outline {
+    background: transparent;
+    color: var(--white);
+    border: 2px solid var(--gold);
+    box-shadow: none;
+  }
+  .btn-outline:hover { background: var(--gold); color: var(--white); }
+
+  /* ─── SHOP SECTION ─── */
+  .section {
+    padding: 80px 24px;
+  }
+
+  .section-alt { background: var(--gray-bg); }
+
+  .container { max-width: 1080px; margin: 0 auto; }
+
+  .section-label {
+    font-size: 11px;
+    font-weight: 700;
+    letter-spacing: 0.35em;
+    color: var(--gold);
+    text-transform: uppercase;
+    margin-bottom: 12px;
+  }
+
+  .section-title {
+    font-family: 'Noto Serif JP', serif;
+    font-size: clamp(24px, 4vw, 38px);
+    font-weight: 700;
+    color: var(--navy);
+    margin-bottom: 16px;
+    line-height: 1.4;
+  }
+
+  .section-desc {
+    color: #555;
+    max-width: 600px;
+    font-size: 15px;
+    margin-bottom: 48px;
+    line-height: 1.9;
+  }
+
+  .divider {
+    width: 48px;
+    height: 3px;
+    background: var(--gold);
+    margin: 16px 0 32px;
+  }
+
+  /* Products */
+  .products-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fill, minmax(300px, 1fr));
+    gap: 28px;
+  }
+
+  .product-card {
+    background: var(--white);
+    border-radius: 8px;
+    overflow: hidden;
+    box-shadow: 0 4px 20px rgba(0,0,0,0.07);
+    transition: transform 0.25s, box-shadow 0.25s;
+    border: 1px solid rgba(0,0,0,0.06);
+  }
+  .product-card:hover { transform: translateY(-6px); box-shadow: 0 12px 36px rgba(0,0,0,0.12); }
+
+  .product-img {
+    width: 100%;
+    height: 180px;
+    object-fit: cover;
+    background: linear-gradient(135deg, var(--navy) 0%, var(--navy-light) 100%);
+    display: flex;
+    align-items: center;
+    justify-content: center;
+  }
+
+  .product-img-inner {
+    width: 100%;
+    height: 180px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    background: linear-gradient(135deg, var(--navy) 0%, #07968F 100%);
+  }
+
+  .product-img-text {
+    font-family: 'Noto Serif JP', serif;
+    font-size: 22px;
+    font-weight: 700;
+    color: var(--gold);
+    letter-spacing: 0.1em;
+  }
+
+  .product-body { padding: 24px; }
+
+  .product-tag {
+    font-size: 10px;
+    font-weight: 700;
+    letter-spacing: 0.2em;
+    color: var(--gold);
+    text-transform: uppercase;
+    margin-bottom: 8px;
+  }
+
+  .product-name {
+    font-family: 'Noto Serif JP', serif;
+    font-size: 18px;
+    font-weight: 700;
+    color: var(--navy);
+    margin-bottom: 8px;
+  }
+
+  .product-desc { font-size: 13px; color: #666; line-height: 1.7; margin-bottom: 20px; }
+
+  .product-price {
+    font-size: 22px;
+    font-weight: 700;
+    color: var(--navy);
+    margin-bottom: 16px;
+  }
+  .product-price span { font-size: 13px; font-weight: 400; color: var(--gray-mid); margin-left: 4px; }
+
+  /* Mission section */
+  .mission-grid {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 60px;
+    align-items: center;
+  }
+
+  .mission-img {
+    border-radius: 8px;
+    overflow: hidden;
+    background: linear-gradient(135deg, var(--navy) 0%, #07968F 100%);
+    height: 360px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+  }
+
+  .mission-img-text {
+    text-align: center;
+    color: var(--white);
+  }
+  .mission-img-text .big { font-family: 'Noto Serif JP', serif; font-size: 48px; color: var(--gold); display: block; }
+  .mission-img-text .small { font-size: 13px; letter-spacing: 0.2em; opacity: 0.6; margin-top: 8px; }
+
+  /* Contact */
+  .contact-form { max-width: 560px; }
+
+  .form-group { margin-bottom: 20px; }
+
+  .form-group label {
+    display: block;
+    font-size: 13px;
+    font-weight: 700;
+    color: var(--navy);
+    margin-bottom: 6px;
+    letter-spacing: 0.05em;
+  }
+
+  .form-group input, .form-group textarea {
+    width: 100%;
+    padding: 12px 16px;
+    border: 1.5px solid #DDD;
+    border-radius: 6px;
+    font-family: 'Noto Sans JP', sans-serif;
+    font-size: 14px;
+    color: var(--text);
+    transition: border-color 0.2s;
+    outline: none;
+  }
+  .form-group input:focus, .form-group textarea:focus { border-color: var(--gold); }
+  .form-group textarea { min-height: 140px; resize: vertical; }
+
+  .form-note { font-size: 12px; color: var(--gray-mid); margin-top: 6px; }
+
+  .success-msg {
+    display: none;
+    padding: 14px 20px;
+    background: #EDF7F0;
+    border-left: 4px solid #48BB78;
+    border-radius: 4px;
+    font-size: 14px;
+    color: #276749;
+    margin-top: 16px;
+  }
+
+  /* ─── INNER PAGES ─── */
+  .page-hero {
+    background: var(--navy);
+    padding: 64px 24px 48px;
+    text-align: center;
+  }
+  .page-hero h1 {
+    font-family: 'Noto Serif JP', serif;
+    font-size: clamp(24px, 4vw, 40px);
+    color: var(--white);
+    margin-bottom: 8px;
+  }
+  .page-hero p { color: rgba(255,255,255,0.6); font-size: 14px; }
+
+  /* Table layout for info pages */
+  .info-table { width: 100%; border-collapse: collapse; }
+  .info-table tr { border-bottom: 1px solid #EBEBEB; }
+  .info-table td {
+    padding: 18px 16px;
+    font-size: 14px;
+    vertical-align: top;
+    line-height: 1.8;
+  }
+  .info-table td:first-child {
+    font-weight: 700;
+    color: var(--navy);
+    white-space: nowrap;
+    width: 180px;
+    background: var(--gray-bg);
+  }
+
+  /* Legal pages */
+  .legal-content h2 {
+    font-family: 'Noto Serif JP', serif;
+    font-size: 18px;
+    font-weight: 700;
+    color: var(--navy);
+    margin: 36px 0 12px;
+    padding-bottom: 8px;
+    border-bottom: 2px solid var(--gold);
+  }
+  .legal-content p, .legal-content li {
+    font-size: 14px;
+    line-height: 1.9;
+    color: #444;
+    margin-bottom: 10px;
+  }
+  .legal-content ol, .legal-content ul {
+    padding-left: 24px;
+    margin-bottom: 16px;
+  }
+  .legal-content li { margin-bottom: 6px; }
+
+  /* Company page links */
+  .company-link-list { display: grid; grid-template-columns: 1fr 1fr; gap: 16px; margin-top: 32px; }
+  .company-link-item {
+    background: var(--white);
+    border: 2px solid var(--gold);
+    border-radius: 8px;
+    padding: 24px;
+    text-align: center;
+    cursor: pointer;
+    transition: background 0.2s, transform 0.15s;
+  }
+  .company-link-item:hover { background: var(--navy); }
+  .company-link-item:hover .cli-title { color: var(--white); }
+  .company-link-item:hover .cli-sub { color: var(--gold); }
+  .cli-title { font-family: 'Noto Serif JP', serif; font-size: 16px; font-weight: 700; color: var(--navy); margin-bottom: 6px; }
+  .cli-sub { font-size: 12px; color: var(--gray-mid); }
+
+  /* ─── FOOTER ─── */
+  footer {
+    background: var(--navy);
+    color: rgba(255,255,255,0.6);
+    text-align: center;
+    padding: 40px 24px;
+  }
+  footer .footer-logo {
+    font-family: 'Noto Serif JP', serif;
+    font-size: 24px;
+    color: var(--gold);
+    font-weight: 700;
+    letter-spacing: 0.2em;
+    margin-bottom: 12px;
+  }
+  footer a { color: var(--gold); text-decoration: none; }
+  footer .footer-links { display: flex; justify-content: center; gap: 24px; flex-wrap: wrap; margin: 16px 0 24px; }
+  footer .footer-links span { font-size: 12px; cursor: pointer; color: rgba(255,255,255,0.6); }
+  footer .footer-links span:hover { color: var(--gold); }
+  footer p { font-size: 12px; }
+
+  /* ─── SLANT ─── */
+  .slant-bottom {
+    clip-path: polygon(0 0, 100% 0, 100% 85%, 0 100%);
+    padding-bottom: 100px;
+  }
+
+  /* ─── RESPONSIVE ─── */
+  @media (max-width: 768px) {
+    nav { padding: 0 20px; }
+    .nav-links { display: none; }
+    .hamburger { display: flex; }
+    .mission-grid { grid-template-columns: 1fr; }
+    .company-link-list { grid-template-columns: 1fr; }
+    .info-table td:first-child { width: 120px; white-space: normal; }
+  }
+</style>
+</head>
+<body>
+
+<!-- NAV -->
+<nav>
+  <div class="nav-logo" onclick="showPage('home')">UNITY</div>
+  <ul class="nav-links">
+    <li><span onclick="showPage('home')">ホーム</span></li>
+    <li class="nav-dropdown">
+      <span onclick="showPage('company')">会社概要</span>
+      <div class="nav-dropdown-menu">
+        <span onclick="showPage('terms')">利用規約</span>
+        <span onclick="showPage('tokutei')">特定商取引法に関する記載</span>
+        <span onclick="showPage('privacy')">プライバシーポリシー</span>
+        <span onclick="showPage('contact')">お問い合わせ</span>
+      </div>
+    </li>
+    <li><span onclick="showPage('shop')">ショップ</span></li>
+  </ul>
+  <div class="hamburger" onclick="toggleMobile()" id="hamburger">
+    <span></span><span></span><span></span>
+  </div>
+</nav>
+
+<div class="mobile-menu" id="mobileMenu">
+  <span onclick="showPage('home');toggleMobile()">ホーム</span>
+  <span onclick="showPage('company');toggleMobile()">会社概要</span>
+  <span class="mobile-sub" onclick="showPage('terms');toggleMobile()">　└ 利用規約</span>
+  <span class="mobile-sub" onclick="showPage('tokutei');toggleMobile()">　└ 特定商取引法に関する記載</span>
+  <span class="mobile-sub" onclick="showPage('privacy');toggleMobile()">　└ プライバシーポリシー</span>
+  <span class="mobile-sub" onclick="showPage('contact');toggleMobile()">　└ お問い合わせ</span>
+  <span onclick="showPage('shop');toggleMobile()">ショップ</span>
+</div>
+
+<!-- ══════════════════ HOME PAGE ══════════════════ -->
+<div id="page-home" class="page active">
+
+  <!-- Hero -->
+  <section class="hero slant-bottom">
+    <div class="hero-inner">
+      <p class="hero-eyebrow">副業支援 &nbsp;|&nbsp; コンサルティング &nbsp;|&nbsp; オンラインスクール</p>
+      <h1 class="hero-title">
+        <span class="hero-title-underline">UNITY</span>
+      </h1>
+      <p class="hero-sub">
+        副業を通じ、1対1の<br>信頼のおけるサポートをします
+      </p>
+      <div style="display:flex;gap:16px;justify-content:center;flex-wrap:wrap;">
+        <span class="btn" onclick="showPage('shop')">サービスを見る</span>
+        <span class="btn btn-outline" onclick="showPage('contact')">お問い合わせ</span>
+      </div>
+    </div>
+  </section>
+
+  <!-- Shop products preview -->
+  <section class="section" style="padding-top:64px;">
+    <div class="container">
+      <p class="section-label">Services</p>
+      <h2 class="section-title">提供サービス</h2>
+      <div class="divider"></div>
+      <p class="section-desc">
+        物販コンテンツからオンラインスクール、個人コンサルティングまで、
+        あなたのステージに合ったプログラムをご用意しています。
+      </p>
+      <div class="products-grid">
+        <!-- UNIT -->
+        <div class="product-card">
+          <div class="product-img-inner">
+            <span class="product-img-text">UNIT</span>
+          </div>
+          <div class="product-body">
+            <p class="product-tag">物販コンテンツ</p>
+            <h3 class="product-name">UNIT 物販コンテンツ</h3>
+            <p class="product-desc">物販ビジネスの基礎から実践まで網羅したコンテンツ。副業初心者から収益化を目指す方まで対応しています。</p>
+            <p class="product-price">¥100,000 <span>（税込）</span></p>
+            <span class="btn" onclick="showPage('contact')">詳細・お申し込み</span>
+          </div>
+        </div>
+        <!-- CITRUS -->
+        <div class="product-card">
+          <div class="product-img-inner" style="background:linear-gradient(135deg,#1a3a2a 0%,#2d6040 100%);">
+            <span class="product-img-text">CITRUS</span>
+          </div>
+          <div class="product-body">
+            <p class="product-tag">オンラインスクール</p>
+            <h3 class="product-name">CITRUS 物販オンラインスクール</h3>
+            <p class="product-desc">体系的なカリキュラムで物販スキルを徹底習得。実践的な指導と継続サポートで収益化を加速させます。</p>
+            <p class="product-price">¥500,000 <span>（税込）</span></p>
+            <span class="btn" onclick="showPage('contact')">詳細・お申し込み</span>
+          </div>
+        </div>
+        <!-- Individual -->
+        <div class="product-card">
+          <div class="product-img-inner" style="background:linear-gradient(135deg,#2a1a3a 0%,#4a2d60 100%);">
+            <span class="product-img-text" style="font-size:16px;">個人コンサル</span>
+          </div>
+          <div class="product-body">
+            <p class="product-tag">コンサルティング</p>
+            <h3 class="product-name">個人コンサルティング</h3>
+            <p class="product-desc">1対1の完全個別対応。あなたの状況・目標に合わせたオーダーメイドの戦略設計と伴走支援を提供します。</p>
+            <p class="product-price">¥500,000 <span>（税込）</span></p>
+            <span class="btn" onclick="showPage('contact')">詳細・お申し込み</span>
+          </div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- Mission -->
+  <section class="section section-alt">
+    <div class="container">
+      <div class="mission-grid">
+        <div class="mission-img">
+          <div class="mission-img-text">
+            <span class="big">生涯学習</span>
+            <span class="small">LIFELONG LEARNING</span>
+          </div>
+        </div>
+        <div>
+          <p class="section-label">Mission</p>
+          <h2 class="section-title">生涯学習の精神を<br>副業に活かす</h2>
+          <div class="divider"></div>
+          <p style="font-size:15px;color:#555;line-height:1.9;margin-bottom:24px;">
+            生涯学習の精神を副業に活かし、自己成長と収入増加を同時に目指しましょう。このプログラムは、現代の働き方に適応した知識とスキルを提供します。
+          </p>
+          <p style="font-size:15px;color:#555;line-height:1.9;">
+            教育の機会を拡大することで、あなたのキャリアはもちろん、副業にも役立つ専門技術を習得できます。自己啓発の旅を通じて、より充実した職業生活を築き、経済的自立を実現するための一歩を踏み出しましょう。
+          </p>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- Contact CTA -->
+  <section class="section" style="background:var(--navy);padding:80px 24px;text-align:center;">
+    <div class="container">
+      <p class="section-label" style="color:var(--gold);">Contact</p>
+      <h2 class="section-title" style="color:var(--white);max-width:none;">当提供サービスに興味ある方は<br>是非ご相談ください！</h2>
+      <div class="divider" style="margin:16px auto 24px;"></div>
+      <p style="color:rgba(255,255,255,0.65);font-size:15px;margin-bottom:40px;">
+        お名前・メールアドレス・電話番号を記載の上お問い合わせください。<br>
+        担当から2〜3日以内にご連絡いたします。
+      </p>
+      <span class="btn" onclick="showPage('contact')">お問い合わせフォームへ</span>
+    </div>
+  </section>
+
+</div><!-- /home -->
+
+
+<!-- ══════════════════ SHOP PAGE ══════════════════ -->
+<div id="page-shop" class="page">
+  <div class="page-hero">
+    <h1>ショップ</h1>
+    <p>Unity が提供するすべてのサービス・商品</p>
+  </div>
+  <section class="section">
+    <div class="container">
+      <div class="products-grid">
+        <div class="product-card">
+          <div class="product-img-inner">
+            <span class="product-img-text">UNIT</span>
+          </div>
+          <div class="product-body">
+            <p class="product-tag">物販コンテンツ</p>
+            <h3 class="product-name">UNIT 物販コンテンツ</h3>
+            <p class="product-desc">物販ビジネスの基礎から実践まで網羅したコンテンツ。副業初心者から収益化を目指す方まで対応。購入後すぐにアクセスでき、自分のペースで学習を進められます。</p>
+            <p class="product-price">¥100,000 <span>（税込）</span></p>
+            <span class="btn" onclick="showPage('contact')">お問い合わせ・申し込み</span>
+          </div>
+        </div>
+        <div class="product-card">
+          <div class="product-img-inner" style="background:linear-gradient(135deg,#1a3a2a 0%,#2d6040 100%);">
+            <span class="product-img-text">CITRUS</span>
+          </div>
+          <div class="product-body">
+            <p class="product-tag">オンラインスクール</p>
+            <h3 class="product-name">CITRUS 物販オンラインスクール</h3>
+            <p class="product-desc">体系的なカリキュラムで物販スキルを徹底習得。実践的な指導と継続サポートで収益化を加速。担当コンサルタントによる個別フォローアップ付き。</p>
+            <p class="product-price">¥500,000 <span>（税込）</span></p>
+            <span class="btn" onclick="showPage('contact')">お問い合わせ・申し込み</span>
+          </div>
+        </div>
+        <div class="product-card">
+          <div class="product-img-inner" style="background:linear-gradient(135deg,#2a1a3a 0%,#4a2d60 100%);">
+            <span class="product-img-text" style="font-size:16px;">個人コンサル</span>
+          </div>
+          <div class="product-body">
+            <p class="product-tag">コンサルティング</p>
+            <h3 class="product-name">個人コンサルティング</h3>
+            <p class="product-desc">1対1の完全個別対応。あなたの状況・目標に合わせたオーダーメイドの戦略設計と継続的な伴走支援を提供します。まずはお気軽にご相談ください。</p>
+            <p class="product-price">¥500,000 <span>（税込）</span></p>
+            <span class="btn" onclick="showPage('contact')">お問い合わせ・申し込み</span>
+          </div>
+        </div>
+      </div>
+    </div>
+  </section>
+</div><!-- /shop -->
+
+
+<!-- ══════════════════ COMPANY PAGE ══════════════════ -->
+<div id="page-company" class="page">
+  <div class="page-hero">
+    <h1>会社概要</h1>
+    <p>Unity に関する各種情報</p>
+  </div>
+  <section class="section">
+    <div class="container" style="max-width:700px;">
+      <p class="section-label">About</p>
+      <h2 class="section-title">Unity について</h2>
+      <div class="divider"></div>
+      <p style="font-size:15px;color:#555;line-height:1.9;margin-bottom:48px;">
+        Unityは副業支援・コンサルティングサービスを提供する事業者です。<br>
+        以下の各ページより、利用規約・特定商取引法の記載・プライバシーポリシー・お問い合わせ窓口をご確認いただけます。
+      </p>
+      <div class="company-link-list">
+        <div class="company-link-item" onclick="showPage('terms')">
+          <div class="cli-title">利用規約</div>
+          <div class="cli-sub">Terms of Service</div>
+        </div>
+        <div class="company-link-item" onclick="showPage('tokutei')">
+          <div class="cli-title">特定商取引法に関する記載</div>
+          <div class="cli-sub">Specified Commercial Transaction Act</div>
+        </div>
+        <div class="company-link-item" onclick="showPage('privacy')">
+          <div class="cli-title">プライバシーポリシー</div>
+          <div class="cli-sub">Privacy Policy</div>
+        </div>
+        <div class="company-link-item" onclick="showPage('contact')">
+          <div class="cli-title">お問い合わせ</div>
+          <div class="cli-sub">Contact Us</div>
+        </div>
+      </div>
+    </div>
+  </section>
+</div><!-- /company -->
+
+
+<!-- ══════════════════ TOKUTEI PAGE ══════════════════ -->
+<div id="page-tokutei" class="page">
+  <div class="page-hero">
+    <h1>特定商取引法に関する記載</h1>
+    <p>Specified Commercial Transaction Act</p>
+    <p style="font-size:12px;color:rgba(255,255,255,0.55);margin-top:6px;">最終更新日：2026年1月25日</p>
+  </div>
+  <section class="section">
+    <div class="container" style="max-width:760px;">
+      <table class="info-table">
+        <tr>
+          <td>設立</td>
+          <td>令和5年9月13日</td>
+        </tr>
+        <tr>
+          <td>販売事業者名</td>
+          <td>Unity（ユニティ）</td>
+        </tr>
+        <tr>
+          <td>運営責任者</td>
+          <td>矢崎恭介</td>
+        </tr>
+        <tr>
+          <td>所在地</td>
+          <td>〒497-0058 愛知県海部郡蟹江町富吉4-93 富吉グリーンハイツ3-707</td>
+        </tr>
+        <tr>
+          <td>資本金</td>
+          <td>200万円</td>
+        </tr>
+        <tr>
+          <td>連絡先</td>
+          <td>TEL：090-1820-1016<br>Mail：ky.soccerboy@icloud.com</td>
+        </tr>
+        <tr>
+          <td>商品代金以外の<br>必要料金</td>
+          <td>消費税・送料・代引きの場合は代金引換手数料がかかります。</td>
+        </tr>
+        <tr>
+          <td>中途解約</td>
+          <td>クーリングオフ期間経過後においても、本サービスの利用契約を解約することができます。なお、中途解約の場合、それまでにお支払いいただいた利用料金及び商品の販売代金のご返金は致しませんので、ご了承ください。</td>
+        </tr>
+        <tr>
+          <td>返金保証</td>
+          <td>
+            <p>訪問販売・電話勧誘販売で御契約された場合、契約書面を受領された日から8日を経過するまでは、書面または電磁的記録により無条件で契約の解除を行うこと（クーリング・オフ）ができます。</p>
+            <br>
+            <p>この場合、(1) 事業者に対して、損害賠償及び違約金を払う必要はありません。(2) 既に引き渡された商品の引き取り費用や移転された権利の返還費用は、事業者が負担します。(3) 既に代金・対価の一部または全部を支払っている場合は、速やかにその全額返還を受けることができます。</p>
+            <br>
+            <p>上記クーリング・オフの行使を妨げるために事業者が不実のことを告げたことにより誤認し、または威迫したことにより困惑してクーリングオフ妨害の解消のための書面が交付された日から8日を経過するまでは、書面によりクーリング・オフすることができます。</p>
+          </td>
+        </tr>
+        <tr>
+          <td>引き渡し時間</td>
+          <td>ご入金確認後、2〜3営業日以内にサービスの提供を致します。</td>
+        </tr>
+        <tr>
+          <td>お支払い方法</td>
+          <td>
+            <ul style="padding-left:20px;font-size:14px;line-height:2;">
+              <li>クレジットカード決済（VISA / MASTER / AMEX / JCB）</li>
+              <li>銀行振り込み</li>
+              <li>PayPal</li>
+            </ul>
+            <p style="margin-top:12px;font-size:14px;">クレジットカード決済の場合は、ご注文時すぐに決済となります。<br>銀行振り込みの場合は、ご注文後3日以内に弊社指定の銀行口座へお振込みいただきます。</p>
+          </td>
+        </tr>
+      </table>
+    </div>
+  </section>
+</div><!-- /tokutei -->
+
+
+<!-- ══════════════════ PRIVACY PAGE ══════════════════ -->
+<div id="page-privacy" class="page">
+  <div class="page-hero">
+    <h1>プライバシーポリシー</h1>
+    <p>Privacy Policy</p>
+    <p style="font-size:12px;color:rgba(255,255,255,0.55);margin-top:6px;">最終更新日：2026年1月25日</p>
+  </div>
+  <section class="section">
+    <div class="container" style="max-width:760px;">
+
+      <div style="background:var(--navy);color:var(--white);padding:32px 36px;border-radius:8px;margin-bottom:48px;border-left:4px solid var(--gold);">
+        <h2 style="font-family:'Noto Serif JP',serif;font-size:18px;color:var(--gold);margin-bottom:16px;">【幸福を織りなす人々との架け橋】</h2>
+        <p style="font-size:14px;line-height:1.9;color:rgba(255,255,255,0.85);">
+          私たちは、揺るぎない決意を持って、すべての人々が幸せな未来へ進むためのサービスを提供し続けます。関わる人々全員が、希望に満ちた明るい未来を手に入れられるよう、継続的に努力を重ねてまいります。一緒に、希望の道を築いていきましょう！
+        </p>
+      </div>
+
+      <h2 style="font-family:'Noto Serif JP',serif;font-size:22px;color:var(--navy);margin-bottom:24px;">個人情報の取扱に関する基本方針（プライバシーポリシー）</h2>
+
+      <div class="legal-content">
+        <h2>1. 法令等の遵守</h2>
+        <p>Unityは、個人情報の保護に関する法律（個人情報保護法）、その他の関連法令、関係各省庁のガイドライン等を遵守して、個人情報を適正に取り扱うとともに、安全管理について適切な措置を講じます。</p>
+
+        <h2>2. 個人情報の適正な取得</h2>
+        <p>Unityは、業務上必要な範囲内かつ適法で公正な手段により、個人情報を取得します。</p>
+
+        <h2>3. 個人情報の利用目的</h2>
+        <p>Unityは、取得した個人情報を下記の用途及び目的に限定して利用します。利用目的を変更する場合には、その内容をご本人様に対し原則として書面等により通知し、または事務所内への掲示等の方法により公表します。</p>
+        <ol>
+          <li>コンサルティング業務・会計処理業務</li>
+          <li>別会社から委託を受けた業務、契約の維持・管理等</li>
+          <li>別会社から委託を受けた商品仲介業に係る勧誘・販売の仲介、契約の維持・管理等</li>
+          <li>ご本人様確認、報酬・費用のご請求</li>
+          <li>弊社に対するご質問、ご相談、お問い合わせ等への対応、有益な情報・参考資料のご提供</li>
+          <li>弊社の委託先、提携先への預託</li>
+          <li>弊社からのご案内の送付</li>
+          <li>その他お客様の依頼内容を適切かつ円滑に遂行するために必要な業務</li>
+        </ol>
+
+        <h2>4. 個人データの安全管理措置</h2>
+        <p>Unityは、取り扱う個人データの漏えい、滅失またはき損の防止、その他の個人データの安全管理のため、安全管理に関する取扱規程等の整備および実施体制の整備等、十分なセキュリティ対策を講じるとともに、利用目的の達成に必要とされる正確性・最新性を確保するために適切な措置を講じています。</p>
+
+        <h2>5. 個人データの第三者への提供</h2>
+        <p>Unityは、以下の場合等を除き、事前にご本人の同意なく第三者に個人データを提供しません。</p>
+        <ol>
+          <li>法令に基づく場合（例：警察からの照会）</li>
+          <li>人命に関わる場合で本人から同意を得るのが困難なとき（例：災害時）</li>
+          <li>業務を委託する場合（例：商品配送のために配送業者にお客様の氏名・住所を渡す場合）</li>
+        </ol>
+
+        <h2>6. センシティブ情報の取扱い</h2>
+        <p>Unityは、センシティブ情報（要配慮個人情報：人種、信条、社会的身分、病歴、前科・前歴、犯罪被害情報等）については、以下の場合を除き、取得、利用または第三者提供を行いません。</p>
+        <ol>
+          <li>法令に基づく場合</li>
+          <li>人の生命、身体又は財産の保護のために必要がある場合であって、ご本人の同意を得ることが困難であるとき</li>
+          <li>公衆衛生の向上又は児童の健全な育成の推進のために特に必要がある場合</li>
+          <li>国の機関若しくは地方公共団体またはその委託を受けた者が法令の定める事務を遂行することに協力する必要がある場合</li>
+          <li>適切な業務運営を確保する必要性から、ご本人の同意に基づき業務遂行上必要な範囲でセンシティブ情報を取得・利用・加工または第三者提供する場合</li>
+        </ol>
+
+        <h2>7. 個人番号および特定個人情報の取扱い</h2>
+        <p>Unityは、個人番号および特定個人情報について、取得、利用・加工、第三者提供を行いません。</p>
+
+        <h2>開示・訂正等のご請求</h2>
+        <p>保有個人データについて開示・訂正等のご請求があった場合は、ご照会者様がご本人であることを確認させていただいたうえで、業務の適正な実施に著しい支障をきたす等、特別の理由のない限りご対応させていただきます。</p>
+        <p>開示・訂正等のご請求のほか、弊社の個人情報の取扱いに関するご照会、個人情報の取扱いに関する苦情・ご相談・ご要望は、下記お問い合わせ窓口にお問い合わせください。</p>
+
+        <div style="background:var(--gray-bg);border-radius:8px;padding:24px;margin-top:24px;">
+          <p style="font-weight:700;color:var(--navy);margin-bottom:8px;">【お問い合わせ先】</p>
+          <p>名称：Unity（ユニティ）</p>
+          <p>受付時間：平日 11:00〜17:00（土日祝日除く）</p>
+          <p style="margin-top:12px;"><span class="btn" onclick="showPage('contact')" style="font-size:13px;padding:10px 24px;">お問い合わせはこちら</span></p>
+        </div>
+      </div>
+    </div>
+  </section>
+</div><!-- /privacy -->
+
+
+<!-- ══════════════════ TERMS PAGE ══════════════════ -->
+<div id="page-terms" class="page">
+  <div class="page-hero">
+    <h1>利用規約</h1>
+    <p>Terms of Service</p>
+    <p style="font-size:12px;color:rgba(255,255,255,0.55);margin-top:6px;">最終更新日：2026年1月25日</p>
+  </div>
+  <section class="section">
+    <div class="container" style="max-width:760px;">
+      <div class="legal-content">
+
+        <h2>第1条　適用範囲</h2>
+        <p>この商品利用規約（以下「本規約」といいます）は、Unity（以下「当社」といいます）が提供するコンサルティング、オンラインスクール（以下「本商品」といいます）のご利用に関する条件を規定します。お客様が本商品を購入または利用する場合、本規約に同意したものとみなされます。</p>
+
+        <h2>第2条　商品の提供</h2>
+        <p>当社は、お客様が本商品を購入された際、お客様がご指定の住所に対して提供いたします。商品提供の詳細なスケジュールや方法については、別途当社のウェブサイトや書面にて通知いたします。</p>
+
+        <h2>第3条　料金と支払い方法</h2>
+        <ol>
+          <li>本商品の価格は、当社のウェブサイトや資料に明示されています。価格には消費税が含まれます。ただし、送料や代引きの場合の代金引換手数料は別途かかります。</li>
+          <li>
+            支払方法は以下の通りです：
+            <ul>
+              <li>クレジットカード決済（VISA / MASTER / AMEX / JCB）</li>
+              <li>銀行振り込み</li>
+              <li>PayPal</li>
+            </ul>
+          </li>
+          <li>クレジットカード決済の場合、ご注文時にクレジットカード情報を提供していただき、即座に請求が行われます。</li>
+          <li>銀行振り込みの場合、ご注文後3日以内に当社指定の銀行口座への振り込みをお願いいたします。振り込み手数料はお客様の負担となります。</li>
+        </ol>
+
+        <h2>第4条　中途解約と返品</h2>
+        <ol>
+          <li>クーリングオフ期間経過後も、本サービスの利用契約は解約可能です。ただし、解約時の料金返金は行いません。</li>
+          <li>訪問販売や電話勧誘販売に関しては、契約書受領から8日間内でのクーリングオフが認められます。クーリングオフ期間内での解約において、お客様は料金の返金を受ける権利を有します。</li>
+        </ol>
+
+        <h2>第5条　個人情報の取り扱い</h2>
+        <p>当社は、お客様の個人情報を取り扱う際、個人情報保護法および関連法令を遵守し、お客様の個人情報を保護します。個人情報の取り扱いについての詳細は、別途当社のプライバシーポリシーをご参照ください。</p>
+
+        <h2>第6条　その他</h2>
+        <ol>
+          <li>弊社の商品利用や規約に関するお問い合わせ、苦情、相談などは、指定のお問い合わせ窓口までご連絡ください。</li>
+          <li>当社は必要に応じて、本規約の内容を変更することができます。変更後の利用規約は、当社のウェブサイト上で公表され、公表後に効力を発揮します。お客様は定期的に本規約を確認してください。</li>
+        </ol>
+
+      </div>
+    </div>
+  </section>
+</div><!-- /terms -->
+
+
+<!-- ══════════════════ CONTACT PAGE ══════════════════ -->
+<div id="page-contact" class="page">
+  <div class="page-hero">
+    <h1>お問い合わせ</h1>
+    <p>Contact Us</p>
+  </div>
+  <section class="section">
+    <div class="container">
+      <div style="display:grid;grid-template-columns:1fr 1fr;gap:60px;align-items:start;" class="contact-grid">
+
+        <div>
+          <p class="section-label">Get in touch</p>
+          <h2 class="section-title">お気軽に<br>ご相談ください</h2>
+          <div class="divider"></div>
+          <p style="font-size:15px;color:#555;line-height:1.9;margin-bottom:32px;">
+            当提供サービスに興味ある方は是非ご相談ください。<br>
+            お名前、メールアドレス、電話番号を記載の上お問い合わせください。<br>
+            担当から2〜3日以内にご連絡いたします。
+          </p>
+          <div style="background:var(--gray-bg);border-radius:8px;padding:24px;">
+            <p style="font-weight:700;color:var(--navy);margin-bottom:12px;font-size:14px;">Unity 連絡先</p>
+            <p style="font-size:14px;color:#555;line-height:2;">
+              TEL：090-1820-1016<br>
+              Mail：ky.soccerboy@icloud.com<br>
+              受付時間：平日 11:00〜17:00
+            </p>
+          </div>
+        </div>
+
+        <div>
+          <div class="contact-form">
+            <div class="form-group">
+              <label>お名前 <span style="color:#e53e3e;">*</span></label>
+              <input type="text" id="fname" placeholder="例）山田 太郎">
+            </div>
+            <div class="form-group">
+              <label>メールアドレス <span style="color:#e53e3e;">*</span></label>
+              <input type="email" id="femail" placeholder="例）example@email.com">
+            </div>
+            <div class="form-group">
+              <label>電話番号</label>
+              <input type="tel" id="ftel" placeholder="例）090-0000-0000">
+            </div>
+            <div class="form-group">
+              <label>お問い合わせ内容</label>
+              <textarea id="fmsg" placeholder="サービスについてのご質問・ご相談など、お気軽にお書きください。"></textarea>
+            </div>
+            <p class="form-note" style="margin-bottom:20px;">※ ご入力いただいた情報は、お問い合わせ対応のみに使用いたします。</p>
+            <button class="btn" onclick="submitForm()" style="width:100%;">送信する</button>
+            <div class="success-msg" id="successMsg">
+              送信が完了しました。2〜3日以内に担当よりご連絡いたします。
+            </div>
+          </div>
+        </div>
+
+      </div>
+    </div>
+  </section>
+</div><!-- /contact -->
+
+
+<!-- FOOTER -->
+<footer>
+  <div class="footer-logo">UNITY</div>
+  <div class="footer-links">
+    <span onclick="showPage('home')">ホーム</span>
+    <span onclick="showPage('shop')">ショップ</span>
+    <span onclick="showPage('company')">会社概要</span>
+    <span onclick="showPage('terms')">利用規約</span>
+    <span onclick="showPage('tokutei')">特定商取引法</span>
+    <span onclick="showPage('privacy')">プライバシーポリシー</span>
+    <span onclick="showPage('contact')">お問い合わせ</span>
+  </div>
+  <p>©2024 Unity. All Rights Reserved.</p>
+</footer>
+
+<style>
+  @media (max-width: 768px) {
+    .contact-grid { grid-template-columns: 1fr !important; }
+  }
+</style>
+
+<script>
+  function showPage(id) {
+    document.querySelectorAll('.page').forEach(p => p.classList.remove('active'));
+    document.getElementById('page-' + id).classList.add('active');
+    window.scrollTo({ top: 0, behavior: 'smooth' });
+  }
+
+  function toggleMobile() {
+    const menu = document.getElementById('mobileMenu');
+    menu.classList.toggle('open');
+  }
+
+  function submitForm() {
+    const name = document.getElementById('fname').value.trim();
+    const email = document.getElementById('femail').value.trim();
+    if (!name || !email) {
+      alert('お名前とメールアドレスは必須項目です。');
+      return;
+    }
+    document.getElementById('successMsg').style.display = 'block';
+    document.getElementById('fname').value = '';
+    document.getElementById('femail').value = '';
+    document.getElementById('ftel').value = '';
+    document.getElementById('fmsg').value = '';
+  }
+</script>
+
+</body>
+</html>
